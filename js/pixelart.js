@@ -16,22 +16,22 @@ document.addEventListener('DOMContentLoaded', () => {
             img.style.opacity = '1';
         };
 
-        img.addEventListener('load', handleLoad);
-
-        img.addEventListener('error', () => {
+        const handleError = () => {
             if (spinner) {
                 spinner.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
                 spinner.style.color = '#ff4444';
             }
-            console.error(`Failed to load image: ${img.src}`);
-        });
+        };
+
+        img.addEventListener('load', handleLoad, { once: true });
+        img.addEventListener('error', handleError, { once: true });
 
         img.style.opacity = '0';
         img.style.transition = 'opacity 0.3s ease';
 
-        // If the image is already cached/loaded, trigger immediately
         if (img.complete) {
-            handleLoad();
+            if (img.naturalWidth > 0) handleLoad();
+            else handleError();
         }
     });
 
@@ -176,13 +176,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 characterShowcase.className = 'character-showcase ' + view + '-view';
 
                 // Save preference
-                localStorage.setItem('preferred-view', view);
+                try { localStorage.setItem('preferred-view', view); } catch (e) {}
             });
         });
     }
 
     // Load preferred view
-    const preferredView = localStorage.getItem('preferred-view') || 'grid';
+    let preferredView = 'grid';
+    try { preferredView = localStorage.getItem('preferred-view') || 'grid'; } catch (e) {}
     const preferredButton = document.querySelector(`[data-view="${preferredView}"]`);
     if (preferredButton) {
         preferredButton.click();
@@ -191,9 +192,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Smooth scrolling for navigation
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
+            const href = this.getAttribute('href');
+            if (!href || href === '#') return;
+            const target = document.querySelector(href);
             if (target) {
+                e.preventDefault();
                 target.scrollIntoView({
                     behavior: 'smooth',
                     block: 'start'
@@ -208,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         modal.addEventListener('touchstart', (e) => {
             touchStartY = e.touches[0].clientY;
-        });
+        }, { passive: true });
 
         modal.addEventListener('touchmove', (e) => {
             if (!touchStartY) return;
@@ -220,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 closeModalHandler();
                 touchStartY = null;
             }
-        });
+        }, { passive: true });
 
         modal.addEventListener('touchend', () => {
             touchStartY = null;

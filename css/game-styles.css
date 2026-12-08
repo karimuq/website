@@ -3,6 +3,7 @@
    ========================================== */
 
 /* Root Gaming Variables */
+
 :root {
   --game-accent: #2563eb;
   --game-accent-glow: rgba(37, 99, 235, 0.25);
@@ -34,6 +35,7 @@
 /* ==========================================
    GAME DETAIL PAGE HEADER & BREADCRUMB
    ========================================== */
+
 .game-details {
   padding: 3rem 1.5rem 5rem;
   max-width: 1320px;
@@ -159,6 +161,7 @@
 /* ==========================================
    APP SHOWCASE DESIGN SYSTEM (MEDIA DOWNLOADER & APPS)
    ========================================== */
+
 .app-brand-row {
   display: flex;
   align-items: center;
@@ -212,6 +215,7 @@
 }
 
 /* Workflow Step Cards (How to Use) */
+
 .workflow-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -270,6 +274,7 @@
 }
 
 /* Disclaimer & Notice Card */
+
 .disclaimer-card {
   background: rgba(245, 158, 11, 0.06);
   border: 1px solid rgba(245, 158, 11, 0.3);
@@ -318,6 +323,7 @@
 }
 
 /* Development Banner */
+
 .dev-banner {
   display: inline-flex;
   align-items: center;
@@ -335,6 +341,7 @@
 /* ==========================================
    GAME STAGE CONSOLE (INTERACTIVE EMBED)
    ========================================== */
+
 .game-stage-console {
   background: var(--game-console-bg);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -357,21 +364,6 @@
   justify-content: space-between;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-
-.console-traffic-lights {
-  display: none;
-}
-
-.console-traffic-lights span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.light-red { background: #ef4444; }
-.light-yellow { background: #f59e0b; }
-.light-green { background: #10b981; }
 
 .console-title {
   color: #e2e8f0;
@@ -447,6 +439,7 @@
 }
 
 /* For widescreen embedded mini-hit */
+
 .game-iframe-wrapper.widescreen iframe {
   width: 100%;
   max-width: 1280px;
@@ -456,6 +449,7 @@
 /* ==========================================
    GAME SHOWCASE GRID (DETAILS + SPECS)
    ========================================== */
+
 .game-showcase-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
@@ -470,6 +464,7 @@
 }
 
 /* Main Details Content Cards */
+
 .game-main-content {
   display: flex;
   flex-direction: column;
@@ -517,6 +512,7 @@
 }
 
 /* Feature Grid Cards */
+
 .game-feature-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -558,6 +554,7 @@
 }
 
 /* Tech Highlights Checklists */
+
 .tech-list {
   list-style: none;
   padding: 0;
@@ -594,6 +591,7 @@ kbd {
 /* ==========================================
    GAME SIDEBAR SPECS PANEL
    ========================================== */
+
 .game-specs-card {
   background: var(--game-card-bg);
   border: 1px solid var(--game-card-border);
@@ -706,6 +704,7 @@ kbd {
 /* ==========================================
    GAMES HUB SHOWCASE (PROJECTS-GAMES.HTML)
    ========================================== */
+
 .games-showcase-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
@@ -844,6 +843,7 @@ kbd {
 }
 
 /* Responsive Adjustments */
+
 @media (max-width: 640px) {
   .game-header h1 {
     font-size: 2rem;
@@ -859,6 +859,7 @@ kbd {
 /* ==========================================
    GAME DEV PLACEHOLDER STAGE
    ========================================== */
+
 .game-dev-placeholder {
   display: flex;
   align-items: center;
@@ -906,10 +907,6 @@ kbd {
   margin: 0;
 }
 
-.dev-placeholder-actions {
-  margin-top: 0.75rem;
-}
-
 .itch-badge-container {
   display: flex;
   justify-content: center;
@@ -927,72 +924,60 @@ kbd {
 }
 
 /* Keep showcase pages usable on narrow screens. */
+
 @media (max-width: 768px) {
   .game-details {
     padding: 1.5rem 1rem 3rem;
   }
-
   .breadcrumb {
     margin-bottom: 1.25rem;
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
   }
-
   .breadcrumb::-webkit-scrollbar {
     display: none;
   }
-
   .game-header {
     margin-bottom: 1.5rem;
     gap: 1rem;
   }
-
   .game-header-main {
     min-width: 0;
     width: 100%;
   }
-
   .game-title-row,
   .app-brand-row {
     align-items: flex-start;
   }
-
   .game-header h1 {
     font-size: clamp(1.75rem, 7vw, 2.35rem);
     overflow-wrap: anywhere;
   }
-
   .game-subtitle {
     font-size: 1rem;
   }
-
   .game-showcase-grid {
     gap: 1.25rem;
   }
-
   .game-section-card,
   .game-specs-card {
     padding: 1.25rem;
     min-width: 0;
   }
-
   .workflow-grid,
   .game-feature-grid {
     grid-template-columns: 1fr;
   }
-
   .game-iframe-wrapper {
     padding: 1rem 0.5rem;
     overflow-x: auto;
   }
-
   .game-iframe-wrapper iframe,
   .itch-badge-container iframe {
     width: 100%;
     max-width: 100%;
   }
-
   .game-iframe-wrapper.widescreen iframe {
     height: min(56.25vw, 500px);
   }
@@ -1002,33 +987,27 @@ kbd {
   .game-details {
     padding: 1rem 0.75rem 2.5rem;
   }
-
   .game-title-row {
     gap: 0.6rem;
   }
-
   .app-brand-row {
     gap: 0.75rem;
   }
-
   .app-logo-badge {
     width: 56px;
     height: 56px;
     border-radius: 14px;
     padding: 7px;
   }
-
   .game-status-pill {
     font-size: 0.68rem;
     padding: 0.3rem 0.6rem;
   }
-
   .game-section-card,
   .game-specs-card {
     padding: 1rem;
     border-radius: 12px;
   }
-
   .game-dev-placeholder {
     padding: 2.5rem 1rem;
     min-height: 240px;

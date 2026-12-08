@@ -54,6 +54,7 @@
 }
 
 /* Eliminate default browser blue focus rings and active outlines on all interactive elements */
+
 button,
 a,
 input,
@@ -93,6 +94,7 @@ body {
 }
 
 /* Single mobile-first container */
+
 .container {
   width: 100%;
   max-width: 560px;
@@ -104,6 +106,7 @@ body {
 }
 
 /* Top Bar */
+
 .top-nav {
   display: flex;
   align-items: center;
@@ -180,6 +183,7 @@ body {
 }
 
 /* Profile Header (Clean & Centered) */
+
 .profile {
   display: flex;
   flex-direction: column;
@@ -252,6 +256,7 @@ body {
 }
 
 /* Understated Social Icons Row */
+
 .social-row {
   display: flex;
   align-items: center;
@@ -296,6 +301,7 @@ body {
 }
 
 /* Section Dividers */
+
 .section-title {
   font-size: 0.75rem;
   font-weight: 700;
@@ -333,6 +339,7 @@ body {
 }
 
 /* Links List */
+
 .links-list {
   display: flex;
   flex-direction: column;
@@ -341,6 +348,7 @@ body {
 }
 
 /* Clean Link Card */
+
 .card {
   display: flex;
   align-items: center;
@@ -377,6 +385,7 @@ body {
 }
 
 /* Spotlight Card (Subtle highlight) */
+
 .card-spotlight {
   background: linear-gradient(110deg, var(--accent-glow), var(--card-bg) 48%);
   border-color: rgba(96, 165, 250, 0.3);
@@ -467,6 +476,7 @@ body {
 }
 
 /* Card Icon Squircle */
+
 .card-icon {
   width: 44px;
   height: 44px;
@@ -480,14 +490,21 @@ body {
 }
 
 .icon-blue { color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+
 .icon-emerald { color: #10b981; background: rgba(16, 185, 129, 0.12); }
+
 .icon-amber { color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+
 .icon-purple { color: #a855f7; background: rgba(168, 85, 247, 0.12); }
+
 .icon-cyan { color: #06b6d4; background: rgba(6, 182, 212, 0.12); }
+
 .icon-pink { color: #ec4899; background: rgba(236, 72, 153, 0.12); }
+
 .icon-indigo { color: #6366f1; background: rgba(99, 102, 241, 0.12); }
 
 /* Use one accent family for link icons; labels still provide the hierarchy. */
+
 .icon-blue,
 .icon-emerald,
 .icon-amber,
@@ -500,6 +517,7 @@ body {
 }
 
 /* Card Content */
+
 .card-body {
   flex: 1;
   min-width: 0;
@@ -588,31 +606,6 @@ body {
 }
 
 /* Save Contact / Quick Action */
-.action-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1rem;
-  border-radius: 14px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow);
-  margin-top: 0.5rem;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.action-card-text h3 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  margin-bottom: 0.15rem;
-}
-
-.action-card-text p {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-}
 
 .btn-primary {
   display: inline-flex;
@@ -648,6 +641,7 @@ body {
 }
 
 /* Clean Footer */
+
 .footer {
   text-align: center;
   margin-top: 1rem;
@@ -684,6 +678,7 @@ body {
 }
 
 /* Clean Share Modal */
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -769,6 +764,7 @@ body {
 }
 
 /* Toast */
+
 .toast {
   position: fixed;
   bottom: 1.5rem;

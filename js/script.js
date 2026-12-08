@@ -1,109 +1,25 @@
-// Featured artwork rotation configuration
-const ARTWORK_CONFIG = {
-  rotationInterval: 7000,
-  fadeOutDuration: 300,
-  artworks: [
-    {
-      src: 'pixel-art/Mimi1_run.gif',
-      title: 'Mimi',
-      description: 'A cheerful pixel art animation of Mimi, showing her dynamic running movement.'
-    },
-    {
-      src: 'pixel-art/Kamilaaaaaa.png',
-      title: 'Kamila',
-      description: 'A delightful pixel art portrait of Kamila, showcasing detailed character design.'
-    },
-    {
-      src: 'pixel-art/Ice cream.gif',
-      title: 'Ice Cream',
-      description: 'A sweet pixel art animation featuring a delicious ice cream design.'
-    }
-  ]
-};
-
-// Featured artwork rotation functionality
-class FeaturedArtwork {
-  constructor(config) {
-    this.config = config;
-    this.currentIndex = 0;
-    this.elements = {
-      img: document.getElementById('featured-pixel-art'),
-      title: document.getElementById('featured-title'),
-      description: document.getElementById('featured-description')
-    };
-    this.isTransitioning = false;
-  }
-
-  validateElements() {
-    return Object.values(this.elements).every(element => element !== null);
-  }
-
-  async updateArtwork() {
-    if (!this.validateElements() || this.isTransitioning) return;
-
-    this.isTransitioning = true;
-    const artwork = this.config.artworks[this.currentIndex];
-
-    // Fade out
-    this.elements.img.style.opacity = '0';
-
-    // Wait for fade out
-    await new Promise(resolve => setTimeout(resolve, this.config.fadeOutDuration));
-
-    // Update content
-    this.elements.img.src = artwork.src;
-    this.elements.title.textContent = artwork.title;
-    this.elements.description.textContent = artwork.description;
-
-    // Fade in
-    this.elements.img.style.opacity = '1';
-
-    // Update index
-    this.currentIndex = (this.currentIndex + 1) % this.config.artworks.length;
-    this.isTransitioning = false;
-  }
-
-  startRotation() {
-    if (!this.validateElements()) {
-      return;
-    }
-
-    // Initial update
-    this.updateArtwork();
-
-    // Start rotation interval
-    setInterval(() => this.updateArtwork(), this.config.rotationInterval);
-  }
-}
-
-// Initialize featured artwork rotation
-document.addEventListener('DOMContentLoaded', () => {
-  const featuredArtwork = new FeaturedArtwork(ARTWORK_CONFIG);
-  featuredArtwork.startRotation();
-});
-
-// Header scroll effect
-window.addEventListener('scroll', function () {
-  const header = document.querySelector('header');
-  if (!header) return;
-  const scrollPosition = window.scrollY;
-
-  if (scrollPosition > 50) {
-    header.classList.add('scrolled');
-  } else {
-    header.classList.remove('scrolled');
-  }
-});
-
-// Mobile Navigation and Active Link Handling
+// Header scroll effect, mobile navigation, and image loading states
 document.addEventListener('DOMContentLoaded', function () {
+  const header = document.querySelector('header');
+  if (header) {
+    let isScrolled = false;
+    const onScroll = () => {
+      const next = window.scrollY > 50;
+      if (next !== isScrolled) {
+        isScrolled = next;
+        header.classList.toggle('scrolled', next);
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
   const currentPage = window.location.pathname.split('/').pop() || 'index.html';
   const navLinks = document.querySelectorAll('nav a');
   const hamburger = document.querySelector('.hamburger');
   const nav = document.querySelector('nav');
   const body = document.body;
 
-  // Set animation delay for nav items
   navLinks.forEach((link, index) => {
     link.style.setProperty('--item-index', index + 1);
     if (link.getAttribute('href') === currentPage) {
@@ -111,111 +27,69 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // Toggle mobile menu
   if (hamburger && nav) {
+    const closeMenu = () => {
+      hamburger.classList.remove('active');
+      nav.classList.remove('active');
+      body.classList.remove('menu-open');
+    };
+
     hamburger.addEventListener('click', () => {
       hamburger.classList.toggle('active');
       nav.classList.toggle('active');
       body.classList.toggle('menu-open');
     });
 
-    // Close mobile menu when clicking outside
     document.addEventListener('click', (e) => {
       if (nav.classList.contains('active') &&
         !nav.contains(e.target) &&
         !hamburger.contains(e.target)) {
-        hamburger.classList.remove('active');
-        nav.classList.remove('active');
-        body.classList.remove('menu-open');
+        closeMenu();
       }
     });
 
-    // Close mobile menu when clicking a link
-    navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        hamburger.classList.remove('active');
-        nav.classList.remove('active');
-        body.classList.remove('menu-open');
-      });
-    });
+    navLinks.forEach(link => link.addEventListener('click', closeMenu));
   }
 
-
-
-  // Add loading state to images
-  const images = document.querySelectorAll('img');
-  images.forEach(img => {
+  // Image loading state
+  document.querySelectorAll('img').forEach(img => {
     if (img.complete) {
       img.classList.remove('loading');
     } else {
       img.classList.add('loading');
-      img.addEventListener('load', function () {
-        this.classList.remove('loading');
-      });
+      img.addEventListener('load', () => img.classList.remove('loading'), { once: true });
+      img.addEventListener('error', () => img.classList.remove('loading'), { once: true });
     }
   });
+
+  new DynamicShowcase();
 });
 
-// Copyright Protection
+// Copyright protection for images
 document.addEventListener('contextmenu', (e) => {
-  if (e.target.tagName === 'IMG') {
+  if (e.target && e.target.tagName === 'IMG') {
     e.preventDefault();
-    // alert('Images are protected by copyright. Please contact for usage permissions.');
   }
 });
 
-// Disable image dragging
 document.addEventListener('dragstart', (e) => {
   if (e.target && e.target.tagName === 'IMG') {
     e.preventDefault();
   }
 });
 
-
-// Gallery Filter Functionality
-document.addEventListener('DOMContentLoaded', function () {
-  const filterButtons = document.querySelectorAll('.filter-btn');
-  const galleryItems = document.querySelectorAll('.gallery-item');
-
-  filterButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      // Remove active class from all buttons
-      filterButtons.forEach(btn => btn.classList.remove('active'));
-      // Add active class to clicked button
-      button.classList.add('active');
-
-      const filterValue = button.getAttribute('data-filter');
-
-      galleryItems.forEach(item => {
-        if (filterValue === 'all' || item.classList.contains(filterValue)) {
-          item.style.display = 'block';
-          setTimeout(() => {
-            item.style.opacity = '1';
-            item.style.transform = 'scale(1)';
-          }, 0);
-        } else {
-          item.style.opacity = '0';
-          item.style.transform = 'scale(0.8)';
-          setTimeout(() => {
-            item.style.display = 'none';
-          }, 300);
-        }
-      });
-    });
-  });
-});
-
 // ─── Liquid Glass Cursor Glow ─────────────────────────────────────────────────
 // Single fixed orb clipped to the section between the nearest visible border lines.
-// The orb never crosses a visible line — it presses against it and brightens it.
-
+// Caches layout geometry and sleeps rAF when idle for 0% idle CPU usage.
 (function initLiquidGlass() {
-  if (!document.body || !window.matchMedia) {
-    return;
-  }
+  if (!document.body || !window.matchMedia) return;
 
-  // Disable Liquid Glass cursor glow on mobile/touch devices for smooth scrolling & performance
-  if (window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0)) {
+  // Disable on mobile/touch devices and for reduced-motion preferences
+  if (
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    ('ontouchstart' in window && navigator.maxTouchPoints > 0)
+  ) {
     return;
   }
 
@@ -224,151 +98,153 @@ document.addEventListener('DOMContentLoaded', function () {
     dark: { header: [96, 165, 250], footer: [59, 130, 246], card: [45, 212, 191], hero: [96, 165, 250], section: [147, 197, 253] }
   };
 
-  const ORB_R = 240;   // volumetric ambient spread
-  const LERP = 0.10;  // smooth tracking speed
-  const LINE_DIST = 120;   // px from line where it starts glowing
-  const BLUR = 90;    // heavy volumetric feathering
+  const ORB_R = 240;
+  const LERP = 0.10;
+  const LINE_DIST = 120;
+  const BLUR = 90;
 
-  // One fixed orb
   const orb = document.createElement('div');
   orb.id = 'lg-orb';
   orb.style.cssText = [
     'position:fixed', 'top:0', 'left:0',
     'width:' + (ORB_R * 2) + 'px', 'height:' + (ORB_R * 2) + 'px',
     'border-radius:50%', 'pointer-events:none', 'z-index:0',
-    'transform:translate(-50%,-50%)',
-    'filter:blur(' + BLUR + 'px)',
-    'transition:opacity 0.35s ease',
-    'will-change:transform'
+    'opacity:0', 'filter:blur(' + BLUR + 'px)',
+    'transition:opacity 0.35s ease', 'will-change:transform'
   ].join(';');
   document.body.appendChild(orb);
 
-  // One line-glow bar that slides to nearest visible border
   const lineGlow = document.createElement('div');
   lineGlow.id = 'lg-line';
   lineGlow.style.cssText = [
-    'position:fixed', 'left:0', 'width:100%', 'height:3px',
+    'position:fixed', 'left:0', 'top:0', 'width:100%', 'height:3px',
     'pointer-events:none', 'z-index:0', 'opacity:0',
-    'transition:opacity 0.2s ease', 'filter:blur(3px)'
+    'transition:opacity 0.2s ease', 'filter:blur(3px)', 'will-change:transform'
   ].join(';');
   document.body.appendChild(lineGlow);
 
-  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-  let orbX = mouseX, orbY = mouseY;
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let orbX = mouseX;
+  let orbY = mouseY;
+  let visible = false;
+  let rafId = null;
+
+  // Cached layout data (refreshed only on scroll/resize)
+  let cachedLines = [];
+  let headerRect = null;
+  let footerRect = null;
+  let heroRect = null;
+  let layoutDirty = true;
+
+  const headerEl = document.querySelector('header');
+  const footerEl = document.querySelector('footer');
+  const heroEl = document.querySelector('.home-hero,.hero');
+  const borderEls = Array.from(document.querySelectorAll('section,.projects,.character-section,hr'));
 
   function isDark() { return document.documentElement.dataset.theme === 'dark'; }
   function rgb(zone) { return (isDark() ? COLORS.dark : COLORS.light)[zone] || COLORS.light.section; }
   function rgba(zone, a) { const c = rgb(zone); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
 
-  // Gather all visible separator lines (Y position in viewport coords)
-  function getVisibleLines() {
+  function refreshLayout() {
+    layoutDirty = false;
+    const vh = window.innerHeight;
     const lines = [];
 
-    // 1. Always include header bottom and footer top as hard lines
-    const header = document.querySelector('header');
-    const footer = document.querySelector('footer');
-    if (header) {
-      const r = header.getBoundingClientRect();
-      if (r.bottom > -10 && r.bottom < window.innerHeight + 10) {
-        lines.push({ y: r.bottom, zone: 'header' });
-      }
+    headerRect = headerEl ? headerEl.getBoundingClientRect() : null;
+    footerRect = footerEl ? footerEl.getBoundingClientRect() : null;
+    heroRect = heroEl ? heroEl.getBoundingClientRect() : null;
+
+    if (headerRect && headerRect.bottom > -10 && headerRect.bottom < vh + 10) {
+      lines.push({ y: headerRect.bottom, zone: 'header' });
     }
-    if (footer) {
-      const r = footer.getBoundingClientRect();
-      if (r.top > -10 && r.top < window.innerHeight + 10) {
-        lines.push({ y: r.top, zone: 'footer' });
-      }
+    if (footerRect && footerRect.top > -10 && footerRect.top < vh + 10) {
+      lines.push({ y: footerRect.top, zone: 'footer' });
     }
 
-    // 2. Elements with actual CSS borders / separators
-    const sel = 'section,.projects,.character-section,hr';
-    document.querySelectorAll(sel).forEach(function (el) {
+    for (let i = 0; i < borderEls.length; i++) {
+      const el = borderEls[i];
       const r = el.getBoundingClientRect();
-      if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
-      const s = window.getComputedStyle(el);
-
-      const bw = parseFloat(s.borderBottomWidth) || 0;
-      if (bw >= 0.5 && s.borderBottomStyle !== 'none') {
-        lines.push({ y: r.bottom, zone: 'section' });
-      }
-      const tw = parseFloat(s.borderTopWidth) || 0;
-      if (tw >= 0.5 && s.borderTopStyle !== 'none') {
-        lines.push({ y: r.top, zone: 'section' });
-      }
+      if (r.bottom < -100 || r.top > vh + 100) continue;
       if (el.tagName === 'HR') {
         lines.push({ y: r.top + r.height / 2, zone: 'section' });
+        continue;
       }
-    });
+      const s = window.getComputedStyle(el);
+      if ((parseFloat(s.borderBottomWidth) || 0) >= 0.5 && s.borderBottomStyle !== 'none') {
+        lines.push({ y: r.bottom, zone: 'section' });
+      }
+      if ((parseFloat(s.borderTopWidth) || 0) >= 0.5 && s.borderTopStyle !== 'none') {
+        lines.push({ y: r.top, zone: 'section' });
+      }
+    }
 
-    // Deduplicate lines closer than 4px
-    lines.sort(function (a, b) { return a.y - b.y; });
+    lines.sort((a, b) => a.y - b.y);
     const deduped = [];
     for (let i = 0; i < lines.length; i++) {
       if (!deduped.length || lines[i].y - deduped[deduped.length - 1].y > 4) {
         deduped.push(lines[i]);
       }
     }
-    return deduped;
+    cachedLines = deduped;
   }
 
   function getZone(x, y) {
-    const header = document.querySelector('header');
-    const footer = document.querySelector('footer');
-    if (header) { const r = header.getBoundingClientRect(); if (y >= r.top && y <= r.bottom) return 'header'; }
-    if (footer) { const r = footer.getBoundingClientRect(); if (y >= r.top && y <= r.bottom) return 'footer'; }
-    for (const c of document.querySelectorAll('.card')) {
-      const r = c.getBoundingClientRect();
-      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return 'card';
-    }
-    const hero = document.querySelector('.home-hero,.hero');
-    if (hero) { const r = hero.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return 'hero'; }
+    if (headerRect && y >= headerRect.top && y <= headerRect.bottom) return 'header';
+    if (footerRect && y >= footerRect.top && y <= footerRect.bottom) return 'footer';
+    if (heroRect && x >= heroRect.left && x <= heroRect.right && y >= heroRect.top && y <= heroRect.bottom) return 'hero';
     return 'section';
   }
 
-  function animate() {
-    orbX += (mouseX - orbX) * LERP;
-    orbY += (mouseY - orbY) * LERP;
+  let lastZone = '';
+  let lastDark = null;
 
-    orb.style.left = orbX + 'px';
-    orb.style.top = orbY + 'px';
+  function renderFrame() {
+    rafId = null;
+    if (!visible || document.hidden) return;
+    if (layoutDirty) refreshLayout();
+
+    const dx = mouseX - orbX;
+    const dy = mouseY - orbY;
+    orbX += dx * LERP;
+    orbY += dy * LERP;
+
+    orb.style.transform = 'translate3d(' + (orbX - ORB_R) + 'px,' + (orbY - ORB_R) + 'px,0)';
 
     const zone = getZone(orbX, orbY);
-    const lines = getVisibleLines();
-    lines.sort(function (a, b) { return a.y - b.y; });
-
-    // Find the line immediately above and below the orb centre
-    let topY = 0, bottomY = window.innerHeight;
-    for (const ln of lines) {
-      if (ln.y <= orbY) topY = Math.max(topY, ln.y);
-      if (ln.y > orbY) bottomY = Math.min(bottomY, ln.y);
+    const dark = isDark();
+    if (zone !== lastZone || dark !== lastDark) {
+      lastZone = zone;
+      lastDark = dark;
+      orb.style.mixBlendMode = dark ? 'screen' : 'normal';
+      orb.style.background = 'radial-gradient(circle at center,' + rgba(zone, 0.38) + ' 0%,' + rgba(zone, 0.20) + ' 35%,' + rgba(zone, 0.07) + ' 65%,transparent 90%)';
     }
-    topY = Math.max(topY, 0);
-    bottomY = Math.min(bottomY, window.innerHeight);
 
-    // Clip the orb so it never crosses the nearest lines
-    // Using negative padding (-150px) so blur is NEVER cut off unless crossing a border line
-    const orbTop = orbY - ORB_R;
-    const orbBottom = orbY + ORB_R;
-
-    const cT = Math.max(-150, topY - orbTop);
-    const cB = Math.max(-150, orbBottom - bottomY);
-
-    orb.style.clipPath = 'inset(' + cT + 'px -100px ' + cB + 'px -100px)';
-    orb.style.mixBlendMode = isDark() ? 'screen' : 'normal';
-    orb.style.background = 'radial-gradient(circle at center,' + rgba(zone, 0.38) + ' 0%,' + rgba(zone, 0.20) + ' 35%,' + rgba(zone, 0.07) + ' 65%,transparent 90%)';
-
-    // Brighten the nearest visible line directly around the cursor's X coordinate
+    const vh = window.innerHeight;
+    let topY = 0, bottomY = vh;
     let nearDist = Infinity, nearY = null, nearZone = zone;
-    for (const ln of lines) {
+
+    for (let i = 0; i < cachedLines.length; i++) {
+      const ln = cachedLines[i];
+      if (ln.y <= orbY && ln.y > topY) topY = ln.y;
+      if (ln.y > orbY && ln.y < bottomY) bottomY = ln.y;
       const d = Math.abs(ln.y - orbY);
-      if (d < LINE_DIST && d < nearDist) { nearDist = d; nearY = ln.y; nearZone = ln.zone; }
+      if (d < LINE_DIST && d < nearDist) {
+        nearDist = d;
+        nearY = ln.y;
+        nearZone = ln.zone;
+      }
     }
 
-    if (nearY !== null && orb.style.opacity !== '0') {
+    const cT = Math.max(-150, topY - (orbY - ORB_R));
+    const cB = Math.max(-150, (orbY + ORB_R) - bottomY);
+    orb.style.clipPath = 'inset(' + cT + 'px -100px ' + cB + 'px -100px)';
+
+    if (nearY !== null) {
       const a = 1 - nearDist / LINE_DIST;
       const pct = Math.max(0, Math.min(100, (orbX / window.innerWidth) * 100)).toFixed(1);
       lineGlow.style.opacity = (a * 0.75).toFixed(3);
-      lineGlow.style.top = (nearY - 1) + 'px';
+      lineGlow.style.transform = 'translate3d(0,' + (nearY - 1) + 'px,0)';
       lineGlow.style.height = Math.round(2 + 2 * a) + 'px';
       lineGlow.style.background = 'radial-gradient(ellipse 350px 8px at ' + pct + '% 50%,' + rgba(nearZone, a * 0.85) + ' 0%,' + rgba(nearZone, a * 0.35) + ' 50%,transparent 100%)';
       lineGlow.style.boxShadow = '0 0 ' + Math.round(8 * a) + 'px ' + Math.round(3 * a) + 'px ' + rgba(nearZone, a * 0.4);
@@ -376,33 +252,63 @@ document.addEventListener('DOMContentLoaded', function () {
       lineGlow.style.opacity = '0';
     }
 
-    requestAnimationFrame(animate);
+    // Keep animating only while orb is still catching up to the cursor
+    if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
   }
-  animate();
+
+  function scheduleRender() {
+    if (!rafId && visible && !document.hidden) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
+  }
+
+  const markLayoutDirty = () => {
+    layoutDirty = true;
+    scheduleRender();
+  };
+
+  window.addEventListener('scroll', markLayoutDirty, { passive: true });
+  window.addEventListener('resize', markLayoutDirty, { passive: true });
+
+  const HIDE_SELECTOR = '.card, .dynamic-showcase-card, .skill-card, .cert-card, .category-card, .featured-card, .stat-item, .skills-grid, .certs-grid';
 
   document.addEventListener('mousemove', function (e) {
     mouseX = e.clientX;
     mouseY = e.clientY;
 
-    // Hide cursor glow when hovering over or interacting with any card element or card grid
-    if (e.target && e.target.closest && e.target.closest('.card, .dynamic-showcase-card, .skill-card, .cert-card, .category-card, .featured-card, .stat-item, .skills-grid, .certs-grid')) {
-      orb.style.opacity = '0';
-      lineGlow.style.opacity = '0';
-      return;
+    const target = e.target;
+    if (target && target.closest) {
+      const hoveredCard = target.closest('.card');
+      if (hoveredCard) {
+        const r = hoveredCard.getBoundingClientRect();
+        hoveredCard.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        hoveredCard.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }
+
+      if (target.closest(HIDE_SELECTOR)) {
+        if (visible) {
+          visible = false;
+          orb.style.opacity = '0';
+          lineGlow.style.opacity = '0';
+        }
+        return;
+      }
     }
-    orb.style.opacity = '1';
 
-    // Card spotlight custom props
-    document.querySelectorAll('.card').forEach(function (card) {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
+    if (!visible) {
+      visible = true;
+      orb.style.opacity = '1';
+    }
+    scheduleRender();
+  }, { passive: true });
+
+  document.addEventListener('mouseleave', function () {
+    visible = false;
+    orb.style.opacity = '0';
+    lineGlow.style.opacity = '0';
   });
-
-  document.addEventListener('mouseleave', function () { orb.style.opacity = '0'; lineGlow.style.opacity = '0'; });
-  document.addEventListener('mouseenter', function () { orb.style.opacity = '1'; });
-
 })();
 
 // Dynamic Showcase Rotation for Home Screen
@@ -419,7 +325,7 @@ const SHOWCASE_ITEMS = [
   {
     type: 'Hardware & Control',
     title: 'Embedded Systems & Robotics',
-    desc: 'Microcontroller programming, sensor/actuator interfacing',
+    desc: 'Microcontroller programming, sensor/actuator interfacing.',
     icon: 'fa-solid fa-microchip',
     color: '#2dd4bf',
     link: 'projects-arduino.html',
@@ -428,7 +334,7 @@ const SHOWCASE_ITEMS = [
   {
     type: 'Software & Simulation',
     title: 'C# & Unity Interactive Dev',
-    desc: 'Developing interactive real-time physics ,and custom systems architecture using Unity & C#.',
+    desc: 'Developing interactive real-time physics, and custom systems architecture using Unity & C#.',
     icon: 'fa-brands fa-unity',
     color: '#818cf8',
     link: 'projects-games.html',
@@ -478,7 +384,6 @@ class DynamicShowcase {
 
     this.currentIndex = 0;
     this.timer = null;
-    this.progressTimer = null;
     this.duration = 5000;
     this.isPaused = false;
 
@@ -486,7 +391,6 @@ class DynamicShowcase {
   }
 
   init() {
-    // Build dots
     if (this.dotsContainer) {
       this.dotsContainer.innerHTML = '';
       SHOWCASE_ITEMS.forEach((_, idx) => {
@@ -497,31 +401,24 @@ class DynamicShowcase {
       });
     }
 
-    // Control events
     if (this.prevBtn) {
       this.prevBtn.addEventListener('click', () => {
-        const nextIdx = (this.currentIndex - 1 + SHOWCASE_ITEMS.length) % SHOWCASE_ITEMS.length;
-        this.goTo(nextIdx);
+        this.goTo((this.currentIndex - 1 + SHOWCASE_ITEMS.length) % SHOWCASE_ITEMS.length);
       });
     }
     if (this.nextBtn) {
       this.nextBtn.addEventListener('click', () => {
-        const nextIdx = (this.currentIndex + 1) % SHOWCASE_ITEMS.length;
-        this.goTo(nextIdx);
+        this.goTo((this.currentIndex + 1) % SHOWCASE_ITEMS.length);
       });
     }
 
-    // Pause on hover
     this.container.addEventListener('mouseenter', () => {
       this.isPaused = true;
       if (this.progress) this.progress.style.transition = 'none';
     });
     this.container.addEventListener('mouseleave', () => {
       this.isPaused = false;
-      if (this.progress) {
-        this.progress.style.transition = `width ${this.duration}ms linear`;
-        this.progress.style.width = '100%';
-      }
+      this.startProgress();
     });
 
     this.renderCurrent(false);
@@ -570,7 +467,6 @@ class DynamicShowcase {
         this.glow.style.background = `radial-gradient(circle, ${item.color}33 0%, transparent 70%)`;
       }
 
-      // Update dots
       if (this.dotsContainer) {
         Array.from(this.dotsContainer.children).forEach((dot, idx) => {
           dot.classList.toggle('active', idx === this.currentIndex);
@@ -597,7 +493,7 @@ class DynamicShowcase {
     this.progress.style.transition = 'none';
     this.progress.style.width = '0%';
     setTimeout(() => {
-      if (!this.progress) return;
+      if (!this.progress || this.isPaused) return;
       this.progress.style.transition = `width ${this.duration}ms linear`;
       this.progress.style.width = '100%';
     }, 50);
@@ -606,7 +502,7 @@ class DynamicShowcase {
   startCycle() {
     this.startProgress();
     this.timer = setInterval(() => {
-      if (this.isPaused) return;
+      if (this.isPaused || document.hidden) return;
       this.currentIndex = (this.currentIndex + 1) % SHOWCASE_ITEMS.length;
       this.renderCurrent(true);
       this.startProgress();
@@ -618,7 +514,3 @@ class DynamicShowcase {
     this.startCycle();
   }
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  new DynamicShowcase();
-});
